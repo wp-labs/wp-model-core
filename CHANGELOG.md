@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.3] - 2026-12-12
+
+### ⚠️ BREAKING CHANGES
+
+- **`DateTimeValue` 由 `NaiveDateTime` 类型别名改为结构体**：`{ naive, offset: Option<FixedOffset> }`。
+  带偏移的日志（CLF `+0800`、RFC 3339 `+08:00`、`Z`）保留来源声明的偏移，
+  `to_utc()` / `unix_seconds()` / `unix_millis()` / `unix_micros()` 在偏移已知时给出唯一瞬间。
+  修复 wp-labs/warp-parse#383：同一墙钟 `01:40:02 +0800` 与 `01:40:02 +0000`
+  现在对应相差 8 小时的时间戳，不再被同一个 `zone` 解释成同一时刻。
+
+### Added
+
+- `DateTimeValue::{new, from_naive, with_offset, from_parts, naive, offset, is_anchored, to_utc, unix_seconds, unix_millis, unix_micros}`。
+- `From<DateTime<FixedOffset>>`（保留偏移）与 `From<DateTime<Utc>>`（标记 `+00:00`）。
+
+### Changed
+
+- 展示与 serde 线格式仍然只输出墙钟，sink / 知识库输出与旧 JSON 保持一致（旧字符串仍可反序列化）。
+- `Field::from_time` 第二参数放宽为 `impl Into<DateTimeValue>`，传 `NaiveDateTime` 的调用点无需修改；
+  `DateTimeValue` 实现 `Deref<Target = NaiveDateTime>`，`.date()` / `.format()` 等调用保持可用。
+- `PartialEq` / `Ord` 按 `(墙钟, 偏移)` 比较；需要按瞬间比较时用 `unix_*` / `to_utc`。
+
 ## [0.10.2]
 
 ### ⚠️ BREAKING CHANGES

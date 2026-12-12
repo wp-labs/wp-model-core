@@ -141,8 +141,8 @@ impl<T> Field<T>
 where
     T: Maker<DateTimeValue>,
 {
-    pub fn from_time<S: Into<FNameStr>>(name: S, val: DateTimeValue) -> Self {
-        Self::new(DataType::Time, name.into(), T::make(val))
+    pub fn from_time<S: Into<FNameStr>, V: Into<DateTimeValue>>(name: S, val: V) -> Self {
+        Self::new(DataType::Time, name.into(), T::make(val.into()))
     }
 }
 impl<T> Field<T>
@@ -346,7 +346,7 @@ mod tests {
         let field: DataField = Field::from_time("timestamp", dt);
         assert_eq!(field.get_name(), "timestamp");
         assert_eq!(field.meta, DataType::Time);
-        assert_eq!(field.value, Value::Time(dt));
+        assert_eq!(field.value, Value::Time(DateTimeValue::from_naive(dt)));
     }
 
     #[test]
